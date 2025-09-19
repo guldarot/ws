@@ -13,6 +13,8 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
+
 // --- Passport Strategies ---
 
 // Google OAuth 2.0 Strategy
@@ -96,7 +98,7 @@ router.get('/google', passport.authenticate('google', { scope: ['profile', 'emai
 
 router.get('/google/callback', passport.authenticate('google', { session: false }), (req, res) => {
   const token = jwt.sign({ id: req.user.id }, JWT_SECRET, { expiresIn: '1h' });
-  res.redirect(`http://localhost:3000/auth/callback?token=${token}`);
+  res.redirect(`${CLIENT_URL}/auth/callback?token=${token}`);
 });
 
 module.exports = router;

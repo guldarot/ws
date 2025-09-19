@@ -52,14 +52,20 @@ io.on('connection', (socket) => {
   });
 
   socket.on('sendMessage', async ({ senderId, receiverId, message }) => {
-    const newMessage = await db.query(
-      'INSERT INTO chat_messages (sender_id, receiver_id, message) VALUES ($1, $2, $3) RETURNING *',
-      [senderId, receiverId, message]
-    );
+    try {
+      const newMessage = await db.query(
+        'INSERT INTO chat_messages (sender_id, receiver_id, message) VALUES ($1, $2, $3) RETURNING *',
+        [senderId, receiverId, message]
+      );
 
-    const receiverSocketId = users[receiverId];
-    if (receiverSocketId) {
-      io.to(receiverSocketId).emit('receiveMessage', newMessage.rows[0]);
+      const receiverSocketId = users[receiverId];
+      if (receiverSocketId) {
+        io.to(receiverSocketId).emit('receiveMessage', newMessage.rows[0]);
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+      // Optionally, emit an error event back to the sender
+      // socket.emit('sendMessageError', { message: 'Failed to send message.' });
     }
   });
 
@@ -74,6 +80,10 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(port, () => {
-  console.log(`Server is running on port: ${port}`);
-});
+if (require.main === module) {
+  server.listen(port, () => {
+    console.log(`Server is running on port: ${port}`);
+  });
+}
+
+module.exports = server;

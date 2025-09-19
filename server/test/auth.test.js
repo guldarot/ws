@@ -1,15 +1,28 @@
 const chai = require('chai');
-const chaiHttp = require('chai-http');
+const chaiHttp = require('chai-http').default;
 const app = require('../index'); // Your Express app
-const db = require('../db');
+const { Pool } = require('pg');
 
 chai.use(chaiHttp);
 const expect = chai.expect;
 
 describe('Auth API', () => {
+  let pool;
+
+  before(async () => {
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      password: process.env.PGPASSWORD,
+    });
+  });
+
   // Clean up database before each test
   beforeEach(async () => {
-    await db.query('DELETE FROM users');
+    await pool.query('DELETE FROM users');
+  });
+
+  after(async () => {
+    await pool.end();
   });
 
   // Test user registration
